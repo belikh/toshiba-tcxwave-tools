@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python tests and hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install package and pytest
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest
+          python -m pip install --no-deps -e .
+
+      - name: Run unit tests
+        run: pytest -v
+
+      - name: CLI smoke check
+        run: tcxwave-ctl --help
+
+      - name: Repository hygiene audit
+        run: |
+          if git ls-files | grep -E '\.(bin|dat|rom|uf2|img|fd|cap|ko|o)$|^secrets\.|^\.env(\.|$)|^\.opencode/|^audit\.log$|^logs/'; then
+            echo "Forbidden binary, secret, or scratch artefact tracked in git" >&2
+            exit 1
+          fi
+          if git grep -nE '/home/[a-zA-Z0-9_-]+/|10\.[0-9]+\.[0-9]+\.[0-9]+|192\.168\.[0-9]+\.[0-9]+|Co-Authored-By' -- ':!.github/workflows/ci.yml'; then
+            echo "Personal path, private IP, or attribution line detected" >&2
+            exit 1
+          fi
+
+  kernel:
+    name: Kernel module compile check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install kernel headers and build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential "linux-headers-$(uname -r)"
+
+      - name: Compile kernel module
+        working-directory: kernel
+        run: make
+
+  docs:
+    name: Documentation and README voice check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: toshiba-tcxwave-tools
+          persist-credentials: false
+
+      - name: Check out belikh/docs tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: belikh/docs
+          path: docs-tool
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Install docs dependencies and fetch design bundle
+        working-directory: docs-tool
+        run: |
+          npm ci
+          npm run update:design
+
+      - name: Validate docs-src, generated docs, and README voice
+        working-directory: toshiba-tcxwave-tools
+        env:
+          JUPITER_DESIGN_DIR: ${{ github.workspace }}/docs-tool/vendor/design
+        run: |
+          node ../docs-tool/packages/docs/bin/jupiter-docs.mjs check --strict
+          node ../docs-tool/packages/docs/bin/jupiter-docs.mjs build --check
+          node ../docs-tool/packages/docs/bin/jupiter-docs.mjs voice --strict README.rst

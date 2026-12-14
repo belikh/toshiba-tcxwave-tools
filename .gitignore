@@ -1,0 +1,71 @@
+# Firmware images, flash dumps, and hardware captures
+*.bin
+*.dat
+*.rom
+*.uf2
+*.img
+*.fd
+*.cap
+*.efi
+*.hex
+*.srec
+*.s19
+
+# Secrets and local environment
+.env
+.env.*
+*.pem
+*.key
+secrets.*
+
+# Python build, cache, and test artefacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Linux kernel module build artefacts
+*.ko
+*.o
+*.o.cmd
+*.mod
+*.mod.c
+*.mod.cmd
+*.symvers
+*.order
+*.a
+.tmp_versions/
+.*.cmd
+modules.order
+Module.symvers
+.cache.mk
+
+# Nix
+result
+result-*
+
+# Documentation build outputs (generated docs/*.md are tracked; dist/ is not)
+node_modules/
+dist/
+.jupiter-docs/
+
+# Editor, OS, and scratch artefacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.opencode/
+.claude/
+audit.log
+logs/

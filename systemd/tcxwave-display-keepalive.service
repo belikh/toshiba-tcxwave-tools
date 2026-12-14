@@ -1,0 +1,18 @@
+[Unit]
+Description=Toshiba TCxWave 2x20 Customer Display CGRAM keepalive daemon
+Documentation=https://github.com/belikh/toshiba-tcxwave-tools
+After=dev-tcxwave\x2dlcd.device
+Wants=dev-tcxwave\x2dlcd.device
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/env tcxwave-ctl display keepalive --interval 15 --write
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

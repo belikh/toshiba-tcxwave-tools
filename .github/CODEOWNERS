@@ -1,0 +1,7 @@
+# Code ownership for automatic review assignment
+* @belikh
+/.github/ @belikh
+/kernel/ @belikh
+/src/ @belikh
+/docs-src/ @belikh
+/docs/ @belikh

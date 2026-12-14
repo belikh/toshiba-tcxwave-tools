@@ -1,0 +1,13 @@
+[Unit]
+Description=Restore full Intel RAPL package power limits on Toshiba TCxWave 6140-E45
+Documentation=https://github.com/belikh/toshiba-tcxwave-tools
+After=systemd-modules-load.service
+ConditionPathExists=/sys/class/powercap/intel-rapl:0/constraint_0_power_limit_uw
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env tcxwave-ctl rapl set --pl1-watts 15 --pl2-watts 25 --write
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
