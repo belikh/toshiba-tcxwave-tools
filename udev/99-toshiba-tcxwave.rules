@@ -7,11 +7,11 @@
 # Interface 03 (Firmware Upgrade, Usage 0xA000) is explicitly restricted to root
 # (0600) to prevent accidental unprivileged firmware writes.
 
-SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0f66", ATTRS{idProduct}=="4500", ATTRS{bInterfaceNumber}=="01", \
+SUBSYSTEM=="hidraw", ENV{ID_USB_VENDOR_ID}=="0f66", ENV{ID_USB_MODEL_ID}=="4500", ENV{ID_USB_INTERFACE_NUM}=="01", \
     MODE="0660", GROUP="plugdev", TAG+="uaccess", SYMLINK+="tcxwave-msr"
 
-SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0f66", ATTRS{idProduct}=="4500", ATTRS{bInterfaceNumber}=="02", \
+SUBSYSTEM=="hidraw", ENV{ID_USB_VENDOR_ID}=="0f66", ENV{ID_USB_MODEL_ID}=="4500", ENV{ID_USB_INTERFACE_NUM}=="02", \
     MODE="0660", GROUP="plugdev", TAG+="uaccess", SYMLINK+="tcxwave-lcd"
 
-SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0f66", ATTRS{idProduct}=="4500", ATTRS{bInterfaceNumber}=="03", \
-    MODE="0600", OWNER="root", GROUP="root"
+SUBSYSTEM=="hidraw", ENV{ID_USB_VENDOR_ID}=="0f66", ENV{ID_USB_MODEL_ID}=="4500", ENV{ID_USB_INTERFACE_NUM}=="03", \
+    MODE="0600", OWNER="root", GROUP="root", TAG-="uaccess"
